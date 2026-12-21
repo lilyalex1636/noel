@@ -1,0 +1,7 @@
+#music{position:absolute;z-index:3;left:2%;bottom:calc(3.5% + .76em);font-size:1.05em;gap:.32em}
+#music:before{content:"";position:absolute;inset:-10px -6px}
+#music[aria-pressed=false] .waves,#music[aria-pressed=true] .silent{display:none}
+#music[aria-pressed=true] svg{filter:drop-shadow(0 0 5px #ff9b35)}
+@media(max-aspect-ratio:13/10){#music{bottom:13%;left:4%}}
+@media(max-width:730px) and (orientation:portrait){#music{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 6em);font-size:13px}}
+@media(orientation:landscape) and (max-height:550px){#music{bottom:3.5%}}

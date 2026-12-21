@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#180105">
+<title>圣诞拾光 · 手势照片圣诞树</title>
+<style>
+*{box-sizing:border-box}
+:root{--u:min(.10627svh,.065vw);--gold:#ffe5a0;--line:#e8b856ad;color-scheme:dark}
+body{margin:0;color:var(--gold);overflow:hidden;background:#120104;font:400 calc(21 * var(--u))/1.3 'Songti SC','STSong','Noto Serif SC','SimSun',serif;user-select:none}
+main{position:fixed;inset:0;isolation:isolate;background:radial-gradient(ellipse at 50% 76%,#72101463 0%,transparent 59%),radial-gradient(ellipse at 53% 42%,#470709 0,#210204 43%,#110103 77%,#0b0102 100%)}
+#view{width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab;z-index:1}
+#view:active{cursor:grabbing}
+#floor{position:absolute;bottom:0;height:17%;width:100%;background:radial-gradient(ellipse at 50% 20%,#ce4e255e,transparent 56%),linear-gradient(transparent,#46081099 14%,#25040a 52%,#100105);background-repeat:no-repeat;mask-image:linear-gradient(transparent,#000 calc(21 * var(--scene)),#000 calc(90 * var(--scene)),transparent calc(210 * var(--scene)))}
+#floor canvas{position:absolute;left:50%;transform:translateX(-50%);width:calc(1300 * var(--scene));height:calc(160 * var(--scene));mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent)}
+#signature{position:absolute;top:32.7%;left:17%;width:calc(404 * var(--u));height:auto;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 0 8px #ef9b2d38)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.45em;padding:0;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid #fff0bc;outline-offset:4px}
+button:hover{color:#fff6d5;text-shadow:0 0 12px #ff9310}
+header,nav,#count,#notice{position:absolute;z-index:3}
+header{top:max(15 * var(--u),env(safe-area-inset-top));left:2%;right:1.7%;display:flex;align-items:center;gap:1.4em}
+h1{display:flex;align-items:center;font-size:1.6em;letter-spacing:.11em;font-weight:400;margin:0 auto 0 0;text-shadow:0 1px 6px #310400}
+svg{width:1.5em;height:1.5em;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+h1 svg{width:1.25em;height:1.25em;margin-right:.35em}
+#cam{gap:.62em;text-shadow:0 2px 4px #320000}
+#cam i{display:block;width:.64em;height:.64em;border-radius:50%;background:#eaba6b;box-shadow:0 0 12px #ef963366}
+#cam.live i{background:#35e596;box-shadow:0 0 12px #25ff9766}
+#upload{border:1px solid var(--line);height:2.12em;border-radius:2em;padding:0 1.14em;background:#21010560}
+#upload svg{width:1em}
+#settings{min-width:32px;min-height:36px}
+#settings svg{width:1.55em;height:1.55em}
+.hide-toolbar header{left:auto}
+.hide-toolbar header>:not(#settings){display:none}
+.hide-toolbar #settings{min-width:44px;min-height:44px;opacity:.55}
+.hide-toolbar #settings:is(:hover,:focus-visible){opacity:1}
+/* The portrait camera uses both lower edges to frame the tree, even when hidden. */
+.hide-toolbar :is(#count,#music),.hide-hints nav{visibility:hidden}
+nav{left:50%;transform:translateX(-50%);bottom:max(3.5%,env(safe-area-inset-bottom));display:flex;justify-content:space-evenly;align-items:center;border:1px solid var(--line);border-radius:3em;background:linear-gradient(110deg,#260004c4,#491410a8,#1e0104d9);height:3.08em;width:46.4em;box-shadow:inset 0 1px 3px #ffcc7020,0 4px 12px #0005;backdrop-filter:blur(14px)}
+nav button{flex:1;height:100%;position:relative;letter-spacing:.04em}
+nav svg{width:1.95em;height:1.95em;stroke-width:1.1}
+nav button+button:before{content:"";position:absolute;left:0;height:48%;width:1px;background:var(--line)}
+nav button.on{color:#fff5bc;text-shadow:0 0 9px #ff850e,0 0 20px #ff9126}
+nav button.on svg{filter:drop-shadow(0 0 5px #ff8a00)}
+#count{right:1.7%;bottom:calc(3.5% + .76em);font-size:1.05em;font-variant-numeric:tabular-nums}
+#count svg{width:1.72em}
+#notice{top:11%;left:50%;transform:translateX(-50%);font:clamp(13px,1.7svh,17px)/1.5 system-ui;max-width:90vw;width:max-content;border:1px solid #ffdf8d66;background:#210207d9;padding:.5em 1.2em;border-radius:2em;text-align:center;color:#fff1c4;transition:opacity .3s;pointer-events:none}
+dialog{color:inherit;background:#220407f5;border:1px solid var(--line);border-radius:22px;padding:24px;max-width:min(92vw,680px);max-height:86svh;font-size:18px;text-align:center}
+dialog::backdrop{background:#0e0004b8;backdrop-filter:blur(7px)}
+dialog .close{position:absolute;top:10px;right:10px;border:1px solid #ffe19d88;border-radius:50%;width:36px;height:36px;background:#200304;z-index:1;font:26px Arial}
+#lightbox{background:none;border:0;padding:20px;max-height:96svh;max-width:96vw;overflow:visible}
+@keyframes open{from{opacity:0;transform:translateY(40px) scale(.65) rotate(-7deg)}to{transform:rotate(-1deg)}}
+#pinchHint,#lightbox[data-pinch] #next{display:none}
+#lightbox[data-pinch] #pinchHint{display:block;margin-top:26px;text-align:center;text-shadow:0 1px 5px #000}
+#next,#pick{margin:26px auto 0;border:1px solid var(--line);background:#290306bf;padding:10px 24px;border-radius:24px}
+dialog h2{font-size:24px;margin:0 0 10px}
+dialog p{font-size:14px;line-height:1.7;margin:12px 0}
+#preferences{width:min(90vw,360px);padding:24px;background:radial-gradient(ellipse at top,#561411,#230406 85%)}
+#preferences label{display:flex;align-items:center;justify-content:space-between;cursor:pointer;min-height:44px}
+#musicName{font-size:14px;color:#f1d6a9;margin-left:.75em}
+#preferences #musicError{font-size:14px;margin:0;color:#ffd6c0}
+@media(max-width:360px){#musicName{display:block;margin:2px 0;text-align:left}}
+#preferences input{appearance:none;cursor:pointer;width:44px;height:25px;border-radius:20px;background:#240708;border:1px solid var(--line);padding:3px;margin:0}
+#preferences input:before{content:"";display:block;background:#d4a86e;width:17px;height:17px;border-radius:50%}
+#preferences input:checked{background:#a4461f;border-color:#ffda8c}
+#preferences input:checked:before{background:#fff0bd;transform:translateX(19px);box-shadow:0 0 8px #ffba46}
+#replay{width:100%;margin:24px auto 0;border:1px solid var(--line);border-radius:2em;padding:13px 0;background:#ffbc4820}
+#replay:hover{background:#ffbc4833}
+#preferences p{color:#f1d6a9;margin-bottom:0;text-wrap:balance}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;overflow:auto;max-height:50svh}
+#grid div{position:relative}
+#grid img{width:100%;aspect-ratio:1;object-fit:cover;border:3px solid #ffebc6;cursor:pointer}
+#grid button{position:absolute;right:2px;top:2px;background:#240306dc;border-radius:50%;width:26px;height:26px}
+[hidden]{display:none!important}
+main[inert] :is(header,nav,#count,#music){opacity:var(--reveal,0)}
+main[inert] #notice{visibility:hidden}
+#welcome{position:fixed;inset:0;z-index:5;display:grid;place-items:center;overflow:hidden;touch-action:manipulation}
+#welcome.loading{background:radial-gradient(#571613,#170207 73%)}
+#welcome.loading:before{content:"✦";color:#ffefbd;font-size:42px;text-shadow:0 0 32px orange;animation:glow 1s ease-in-out alternate infinite}
+#welcome.loading>*{visibility:hidden;position:absolute}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#receive{position:relative;display:block;width:min(77vw,clamp(294px,37vw,67vh));aspect-ratio:624/126;border-radius:999px;transition:transform .28s ease;animation:glow 2.8s ease-in-out alternate infinite;touch-action:manipulation}
+#receive canvas{position:absolute;top:-24.6%;left:0;width:100%;height:auto;pointer-events:none}
+#receive:before{content:"";position:absolute;inset:5% 1%;border-radius:999px;box-shadow:0 0 42px #ffac5166}
+#receive:after{content:"";position:absolute;inset:8% 2%;border-radius:999px;background:linear-gradient(113deg,transparent 39%,#fff3c431 49%,#fffdeb70 51%,transparent 61%) 140% 50% / 320% 100% no-repeat;animation:shine 4.3s ease-in-out infinite;pointer-events:none}
+#receive:focus-visible{outline-offset:10px}
+#receive:active{transform:scale(.965)}
+#welcome.opening #receive{animation:receive .46s ease-in forwards;pointer-events:none}
+@media(hover:hover){#receive:hover{transform:scale(1.035)}}
+@keyframes glow{from{filter:drop-shadow(0 0 6px #ff9d3940)}to{filter:drop-shadow(0 0 18px #ffad4990) brightness(1.055)}}
+@keyframes shine{0%,52%{background-position:140% 50%}83%,100%{background-position:-40% 50%}}
+@keyframes receive{0%{transform:scale(1)}24%{transform:scale(.95);filter:brightness(1.3)}100%{transform:scale(1.09);filter:brightness(1.75);opacity:0}}
+@media(prefers-reduced-motion:reduce){#welcome #receive,#receive:after,#welcome.loading:before{animation:none}}
+@media(max-aspect-ratio:13/10){#signature{top:16.5%;left:50%;width:min(55vw,30svh);transform:translate(-50%,-50%)}body{font-size:clamp(14px,1.95vw,20px)}nav{width:85vw}#count{bottom:13%;right:4%}#floor{height:23%}}
+@media(max-width:730px) and (orientation:portrait){
+header{top:max(18px,env(safe-area-inset-top));left:4%;right:4%;gap:12px}h1{font-size:1.3em;letter-spacing:.03em}#upload{padding:0 .7em}#full{display:none}#cam{font-size:.91em}nav{width:94vw;height:5.2em;bottom:max(18px,env(safe-area-inset-bottom));border-radius:1.8em}nav button{flex-direction:column;font-size:clamp(11px,3.25vw,15px);gap:.3em}nav svg{width:2.2em;height:2.2em}#count{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 6em)}#notice{top:9%}#grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:374px) and (orientation:portrait){header{gap:6px;left:3%;right:3%}#upload{padding:0 .5em}h1{font-size:1.16em;white-space:nowrap}}
+@media(max-width:338px) and (orientation:portrait){h1 svg{display:none}}
+@media(orientation:landscape) and (max-height:550px){body{font-size:clamp(10px,1.48vw,14px)}nav{height:3em;width:70vw;bottom:2%}#count{bottom:3.5%}#signature{width:22vw;left:14%}}
+/*WISHES*/
+/*MUSIC*/
+</style></head>
+<body>
+<section id="welcome" class="loading" aria-label="圣诞礼物">
+ <canvas id="snow" aria-hidden="true"></canvas>
+ <button id="receive" type="button" aria-label="点击查收礼物" disabled><canvas width="624" height="158" aria-hidden="true"></canvas></button>
+</section>
+<main inert>
+<div id="floor"><canvas width="1200" height="180"></canvas></div>
+<canvas id="signature" width="404" height="188" aria-label="Joyeux Noël"></canvas>
+<canvas id="view" aria-label="可拖动旋转的三维圣诞照片树"></canvas>
+<canvas id="skyWords" aria-hidden="true"></canvas>
+<div id="dedication"><div id="message" class="verse"></div><div class="ornament"><i></i></div></div>
+<header id="toolbar">
+<h1><svg viewBox="-20 -20 40 40"><defs><path id="ice" d="M0 0V-19M-4 -15L0 -11L4 -15M-5 -10L0 -6L5 -10M0 -19L-1 -18L0 -17L1 -18Z"/></defs><use href="#ice"/><use href="#ice" transform="rotate(60)"/><use href="#ice" transform="rotate(120)"/><use href="#ice" transform="rotate(180)"/><use href="#ice" transform="rotate(240)"/><use href="#ice" transform="rotate(300)"/><circle r="5"/></svg>圣诞拾光</h1>
+<button id="cam" title="使用摄像头，在本机识别手势"><i></i><span>开启手势</span></button>
+<button id="write" aria-haspopup="dialog" aria-controls="editor"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="4" width="21" height="16" rx="1.5"/><path d="M2 5l10 8 10-8"/></svg>写祝福</button>
+<button id="upload"><svg viewBox="0 0 20 20"><path d="M1 10H19M10 1V19"/></svg>添加照片</button>
+<button id="settings" aria-label="设置" title="设置" aria-haspopup="dialog" aria-controls="preferences"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2h3.4l.6 2.5 1.4.6 2.2-1.3 2.3 2.3-1.3 2.2.6 1.4 2.5.6v3.4l-2.5.6-.6 1.4 1.3 2.2-2.3 2.3-2.2-1.3-1.4.6-.6 2.5h-3.4l-.6-2.5-1.4-.6-2.2 1.3-2.3-2.3 1.3-2.2-.6-1.4-2.5-.6v-3.4l2.5-.6.6-1.4-1.3-2.2 2.3-2.3 2.2 1.3 1.4-.6Z"/><circle cx="12" cy="12" r="3.5"/></svg></button>
+<button id="full" aria-label="切换全屏"><svg viewBox="0 0 32 32"><path d="M2 11V2H11M21 2H30V11M2 21V30H11M30 21V30H21"/></svg></button>
+</header>
+<nav id="gestureHints" aria-label="手势与快捷操作">
+<button id="scatter" title="张开五指停留片刻"><svg viewBox="0 0 40 40"><path d="M12 34C9 31 3 20 3 18Q4 14 7 17L12 23 8 8Q8 4 12 6L16 18 14 4Q16 0 19 4L21 17 21 4Q23 0 26 4L26 18 29 8Q32 5 34 9L32 24Q31 31 27 36L24 38Z"/></svg>张开散落</button>
+<button id="gather" class="on" title="握拳收拢"><svg viewBox="0 0 40 40"><g transform="rotate(13 20 20)"><path d="M9 34V29Q3 22 6 15L9 10V7Q12 2 16 7V13L16 5Q20 0 23 5V12L23 7Q27 3 30 8V15L30 12Q34 8 36 13V22Q36 26 31 30V36H9Z M9 10L20 16Q21 20 17 21L12 19Q17 21 18 27M20 16Q24 19 24 14Q27 20 30 15Q33 20 36 17"/></g></svg>握拳聚合</button>
+<button id="spin" title="单伸食指左右移动，或直接拖动。点击切换自转"><svg viewBox="0 0 40 40"><path d="M4 20H36M11 13L4 20L11 27M29 13L36 20L29 27"/></svg>挥手旋转</button>
+<button id="pinch" title="拇指和食指捏住看照片，松开收起，再捏看下一张"><svg viewBox="0 0 40 40"><path d="M34 36L22 32Q15 29 12 25L6 21Q3 17 9 17L18 20Q21 21 21 17L16 10 10 14Q4 15 6 10L14 4Q17 3 21 7L25 11M19 5Q23 2 28 8L33 14Q35 17 35 23L38 31ZM24 5Q27 2 31 7L35 12"/><path d="M2 9L1 6M5 5L4 2M8 4L9 1"/></svg>捏合看照片</button>
+</nav>
+<!--MUSIC-->
+<button id="count" aria-label="管理照片"><svg viewBox="0 0 40 40"><path d="M3 11L27 8L30 30L6 34ZM12 9L13 4L38 8L34 31L29 30"/></svg><span>22 / 100</span></button>
+<div id="notice" role="status">正在点亮圣诞树…</div>
+<input hidden type="file" id="files" multiple accept="image/*">
+<dialog id="editor" aria-labelledby="editTitle">
+ <form id="wishForm">
+  <button type="button" class="close" aria-label="关闭祝福编辑">×</button>
+  <h2 id="editTitle">写祝福</h2>
+  <p id="hiddenHint">中文祝福已隐藏，可在设置中重新显示。</p>
+  <div id="preview" aria-label="实时预览">
+   <canvas width="404" height="188" id="sampleSign" aria-hidden="true"></canvas>
+   <div id="previewText" class="verse"></div><div class="ornament"><i></i></div>
+  </div>
+  <label for="letter">你的祝福 <span id="length"></span></label>
+  <textarea id="letter" rows="3" maxlength="60" placeholder="愿我们岁岁年年都在一起" autofocus></textarea>
+  <div class="actions"><button type="button" id="cancelWish">取消</button><button id="saveWish" type="submit">保存祝福</button></div>
+ </form>
+</dialog>
+<dialog id="preferences" aria-labelledby="settingsTitle">
+ <button class="close" aria-label="关闭设置">×</button>
+ <h2 id="settingsTitle">设置</h2>
+ <label><span>背景音乐<small id="musicName">圣诞树 · 爵士电钢琴</small></span><input id="musicSwitch" type="checkbox" role="switch" aria-label="背景音乐" aria-describedby="musicName" autocomplete="off"></label>
+ <p id="musicError" role="status" hidden>音乐暂时无法播放，请重试</p>
+ <label>聚合时显示烟花<input id="fireworks" type="checkbox" role="switch"></label>
+ <label>显示中文祝福语<input id="showWishes" type="checkbox" role="switch" checked aria-controls="dedication skyWords photoWord"></label>
+ <label>显示工具栏和照片数量<input id="showToolbar" type="checkbox" role="switch" checked aria-controls="toolbar count"></label>
+ <label>显示底部手势提示<input id="showHints" type="checkbox" role="switch" checked aria-controls="gestureHints"></label>
+ <button id="exportGift">下载专属贺卡</button>
+ <p>贺卡可离线打开，保留照片、祝福内容及祝福语、工具栏和手势提示的显示设置。</p>
+ <button id="replay"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="8" width="20" height="4" rx="1"/><path d="M4 12v9h16v-9M12 8v13M12 8C2 8 5 1 8 3Q10 4 12 8C22 8 19 1 16 3Q14 4 12 8Z"/></svg>回到拆礼物画面</button>
+ <p id="replayHint"></p>
+</dialog>
+<dialog id="lightbox"><button class="close" aria-label="关闭照片">×</button><figure id="postcard"><img id="large" alt="圣诞照片"><figcaption id="photoWord"></figcaption></figure><span id="pinchHint">松开收起 · 再捏看下一张</span><button id="next">随机换一张</button></dialog>
+<dialog id="importing" aria-labelledby="importTitle">
+ <h2 id="importTitle">正在整理照片</h2>
+ <p id="importStatus" role="status"></p>
+ <progress id="importProgress" aria-label="照片处理进度"></progress>
+ <p>照片在本机压缩，原图不会改变。</p>
+ <button id="cancelImport">取消添加</button>
+</dialog>
+<dialog id="album"><button class="close" aria-label="关闭相册">×</button><h2>我的照片 <span id="albumCount"></span></h2><p id="albumHint"></p><div id="grid"></div><button id="pick">＋ 添加照片</button><p id="feedback" role="status"></p></dialog>
+</main>
+<!--ASSETS-->
+<!--APP-->
+<!--LICENSE-->
+</body></html>

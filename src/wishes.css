@@ -1,0 +1,85 @@
+#write{border:1px solid var(--line);height:2.12em;border-radius:2em;padding:0 .94em;background:#21010560}
+#write svg{width:1.17em}
+header{gap:1em}
+:where(main:not(.hide-wishes)) #signature{left:17.6%}
+.hide-wishes :is(#dedication,#skyWords,#photoWord),main:not(.hide-wishes) #hiddenHint{display:none}
+.hide-wishes #postcard{padding-bottom:clamp(7px,1vw,16px)}
+#skyWords,#dedication{pointer-events:none;position:absolute;z-index:2}
+#skyWords{inset:0;width:100%;height:100%}
+#dedication{top:42.8%;left:18.3%;width:29%;transform:translateX(-50%);text-align:center}
+main[inert] :is(#skyWords,#dedication){opacity:var(--reveal,0)}
+.verse{margin:0 auto;white-space:pre-wrap;overflow-wrap:anywhere;text-wrap:balance;color:#ffe4a3;letter-spacing:.115em;line-height:1.43;text-shadow:0 1px 4px #2c0204,0 0 .4em #ff9a3a70}
+#message{font-size:min(3.02vw,5.35svh);max-height:16svh}
+.ornament{width:57%;height:1em;margin:.55em auto 0;display:flex;align-items:center;justify-content:center;gap:.72em}
+.ornament:before,.ornament:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#ffe5a5)}
+.ornament:after{transform:rotate(180deg)}
+.ornament i{width:.95em;height:1.28em;display:block;position:relative;background:radial-gradient(ellipse,#ffd771b3,transparent 69%);filter:drop-shadow(0 0 .43em #ff952f)}
+.ornament i:before{content:"";position:absolute;inset:0;background:#fff0b8;clip-path:polygon(50% 0,59% 39%,100% 50%,59% 60%,50% 100%,41% 60%,0 50%,41% 39%)}
+#editor{width:min(92vw,458px);padding:26px clamp(18px,4vw,32px);background:radial-gradient(ellipse at 50% 23%,#64151a,#2b0408 72%);box-shadow:0 24px 95px #130000aa}
+#editor h2{letter-spacing:.18em;margin:0;font-weight:500}
+#preview{position:relative;margin:20px 0 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:172px;border-radius:12px;background:radial-gradient(circle at 16% 21%,#ffd778 0,transparent 1.4px),radial-gradient(circle at 88% 70%,#ffcf70 0,transparent 1.6px),radial-gradient(ellipse,#62131b,#260308 90%);border:1px solid #e6b76955;padding:12px 14px}
+#preview canvas{width:130px;max-height:58px;object-fit:contain;margin-bottom:5px}
+#previewText{font-size:25px;width:100%;max-height:112px}
+#preview .ornament{font-size:11px;width:40%}
+#editor label{display:flex;align-items:center;justify-content:space-between;color:#ffe8bb;font-size:16px}
+#length{font:13px system-ui;color:#e9be8e}
+#letter{color:#fff1d0;background:#1801058c;display:block;resize:none;outline:none;width:100%;padding:12px 14px;font:inherit;font-size:17px;line-height:1.55;margin:9px 0 20px;letter-spacing:.05em;border:1px solid #eac8876b;border-radius:10px;user-select:text}
+#letter:focus{border-color:#ffd197}
+#letter::placeholder{color:#bf977b}
+.actions{display:flex;gap:12px}
+.actions button,#exportGift{border:1px solid #cca26699;border-radius:40px;flex:1;height:44px;font-size:17px}
+.actions button[type=submit],#exportGift{background:linear-gradient(105deg,#d79c55,#ffe4a3 56%,#efbd76);color:#48120b;font-weight:600;text-shadow:none;flex:1.6}
+.actions button:disabled{opacity:.5;cursor:default}
+#exportGift{width:100%;margin-top:21px}
+#postcard{margin:auto;background:linear-gradient(125deg,#fff7de,#ffebc6);padding:clamp(7px,1vw,16px) clamp(7px,1vw,16px) 0;box-shadow:0 16px 60px #000a;animation:open .45s both;width:max-content;max-width:84vw}
+#large{
+ --photo-height:min(62svh,calc(96svh - 186px));
+ display:block;margin:auto;width:min(79vw,calc(var(--photo-height) * var(--photo-ratio,1)));
+ height:auto;max-height:var(--photo-height);object-fit:contain;
+}
+#photoWord{color:#722a13;font:clamp(20px,3.4svh,36px)/2.45 'Kaiti SC','STKaiti','KaiTi','Songti SC',serif;letter-spacing:.18em;white-space:nowrap}
+#lightbox .close{z-index:2;top:-14px;right:-14px}
+#lightbox{padding:4px}
+#next,#lightbox[data-pinch] #pinchHint{margin-top:20px}
+@media(max-aspect-ratio:13/10){
+ :where(main:not(.hide-wishes)) #signature{top:14%;left:50%;width:min(44vw,23svh)}
+ #dedication{top:19%;left:50%;width:78%;font-size:12px}
+ #message{font-size:min(5.75vw,3.16svh);max-height:max(7.5svh,50px)}
+ .ornament{width:36%;font-size:.84em;margin-top:.32em}
+ header{gap:.68em}
+}
+@media(max-width:730px) and (orientation:portrait){
+ header{font-size:clamp(11px,3.22vw,15px);left:3%;right:3%;gap:.55em}
+ h1{font-size:1.39em;white-space:nowrap;letter-spacing:0}
+ h1 svg{margin-right:.22em}
+ #write,#upload{padding:0 .58em;gap:.28em;height:2.45em}
+ #cam{font-size:1em;gap:.38em}
+ #settings{min-width:1.8em}
+ #count{font-size:13px}
+ #notice{top:8%}
+}
+@media(max-width:370px){h1 svg{display:none}}
+@media(max-height:550px){
+ #lightbox #next,#lightbox[data-pinch] #pinchHint{margin-top:8px;font-size:14px}
+ #photoWord{font-size:17px;line-height:2}
+ #large{--photo-height:min(62svh,calc(94svh - 112px))}
+ #preview{min-height:90px;margin:10px 0}
+ #preview canvas{display:none}
+ #editor{padding:14px 22px}
+ #letter{margin:5px 0 10px}
+}
+@media(prefers-reduced-motion:reduce){#postcard{animation:none}}
+
+#album,#importing{background:radial-gradient(ellipse at top,#561411,#230406 85%);width:min(92vw,670px)}
+#importing{width:min(88vw,380px)}
+#importProgress{display:block;accent-color:#f8cc76;width:95%;height:10px;margin:14px auto}
+#cancelImport{border:1px solid var(--line);border-radius:22px;padding:9px 26px;margin:16px auto 0;font-size:16px}
+#albumCount{font-size:.68em;font-weight:400;margin-left:.48em}
+#album #grid{max-height:43svh;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b17d44 #260409}
+#grid img{cursor:pointer}
+#grid img:focus-visible{outline:2px solid #ffdb88;outline-offset:-2px}
+#album #feedback{margin-bottom:0;color:#ffcf85}
+#album #feedback:empty{display:none}
+#pick:disabled{opacity:.55;cursor:default}
+#pick{margin-top:16px}
+@media(max-width:490px){#album{padding:22px 14px}#album h2{font-size:20px}#grid button{width:29px;height:29px}}
